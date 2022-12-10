@@ -1,5 +1,5 @@
 # Front
-## Habilitar wallets
+## Habilitar wallets (archivo _app.js dentro de pages)
 Añadir wallets a detectar:
 `const wallets = useMemo(() => [new PhantomWalletAdapter()], [network]);`
 
@@ -13,11 +13,11 @@ Mostrar boton conectar:
     `</div>`
 `);`
 
-Recoger información wallet conectada:
+Recoger información wallet conectada (archivo index.js de pages):
 `const wallet = useWallet();`
 `{wallet.publicKey ? "Hello World" : renderNotConnectedContainer()}`
 
-## Llamar a candy machine desde React para recoger información
+## Llamar a candy machine desde React para recoger información (componente CandyMachine)
 `const provider = getProvider();`
 
 `// Get metadata about your deployed candy machine program`
@@ -109,7 +109,7 @@ Instalar Sugar
 2. bash <(curl -sSf https://sugar.metaplex.com/install.sh)
 
 
-## Crear NFTs en local
+## Crear NFTs en local (carpeta assets)
 Para ello, seguir el patrón 0.json (con metadata) e imagen 0.png y así.
 Ejemplo metadata:
 `{`
@@ -148,7 +148,7 @@ solana balance
 Añadir Sol
 solana airdrop 2
 
-## Crear config.json
+## Crear archivo config.json
 ### Metaplex
 `{`
   `"price": 0.01,`

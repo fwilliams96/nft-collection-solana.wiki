@@ -17,6 +17,75 @@ Recoger información wallet conectada:
 `const wallet = useWallet();`
 `{wallet.publicKey ? "Hello World" : renderNotConnectedContainer()}`
 
+## Llamar a candy machine desde React para recoger información
+`const provider = getProvider();`
+
+`// Get metadata about your deployed candy machine program`
+`const idl = await Program.fetchIdl(candyMachineProgram, provider);`
+
+`// Create a program that you can call`
+`const program = new Program(idl, candyMachineProgram, provider);`
+
+`// Fetch the metadata from your candy machine`
+`const candyMachine = await program.account.candyMachine.fetch(`
+	`process.env.NEXT_PUBLIC_CANDY_MACHINE_ID`
+`);`
+
+`// Parse out all our metadata and log it out`
+`const itemsAvailable = candyMachine.data.itemsAvailable.toNumber();`
+`const itemsRedeemed = candyMachine.itemsRedeemed.toNumber();`
+`const itemsRemaining = itemsAvailable - itemsRedeemed;`
+`const goLiveData = candyMachine.data.goLiveDate.toNumber();`
+`const presale =`
+`candyMachine.data.whitelistMintSettings &&`
+`candyMachine.data.whitelistMintSettings.presale &&`
+`(!candyMachine.data.goLiveDate ||`
+	`candyMachine.data.goLiveDate.toNumber() > new Date().getTime() / 1000);`
+
+## Mintear NFT (resto de código está en el archivo index.js del componente CandyMachine)
+`const mint = web3.Keypair.generate();`
+
+`const userTokenAccountAddress = (await getAtaForMint(mint.publicKey, walletAddress.publicKey))[0];`
+
+`const userPayingAccountAddress = candyMachine.state.tokenMint`
+	`? (await getAtaForMint(candyMachine.state.tokenMint, walletAddress.publicKey))[0]`
+	`: walletAddress.publicKey;`
+
+`const candyMachineAddress = candyMachine.id;`
+`const remainingAccounts = [];`
+`const signers = [mint];`
+`const cleanupInstructions = [];`
+`const instructions = [`
+	`web3.SystemProgram.createAccount({`
+		`fromPubkey: walletAddress.publicKey,`
+		`newAccountPubkey: mint.publicKey,`
+		`space: MintLayout.span,`
+		`lamports: await candyMachine.program.provider.connection.getMinimumBalanceForRentExemption(MintLayout.span),`
+		`programId: TOKEN_PROGRAM_ID,`
+	`}),`
+	`Token.createInitMintInstruction(TOKEN_PROGRAM_ID, mint.publicKey, 0, walletAddress.publicKey, walletAddress.publicKey),`
+	`createAssociatedTokenAccountInstruction(`
+		`userTokenAccountAddress,`
+		`walletAddress.publicKey,`
+		`walletAddress.publicKey,`
+		`mint.publicKey`
+	`),`
+	`Token.createMintToInstruction(TOKEN_PROGRAM_ID, mint.publicKey, userTokenAccountAddress, walletAddress.publicKey, [], 1),`
+`];`
+
+## Invocar a la función desde el botón de mintear (index.js del componente CandyMachine)
+`<div className="machine-container">`
+	`<p>{`Drop Date: ${candyMachine.state.goLiveDateTimeString}`}</p>`
+	`<p>{`Items Minted: ${candyMachine.state.itemsRedeemed} / ${candyMachine.state.itemsAvailable}`}</p>`
+	`<button className="cta-button mint-button" onClick={mintToken}>`
+		`Mint NFT`
+	`</button>`
+`</div>`
+
+## Incrustar componente CandyMachine en archivo index.js principal de pages
+`{/* Render your connect to wallet button right here */}`
+`{wallet.publicKey ? <CandyMachine walletAddress={wallet} /> : renderNotConnectedContainer()}`
+
 # Back (metaplex)
 ## Instalar dependencias
 [git Installation](https://git-scm.com/book/en/v2/Getting-Started-Installing-Git?utm_source=buildspace.so&utm_medium=buildspace_project)
